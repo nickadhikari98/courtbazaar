@@ -108,7 +108,7 @@ See [KB_VERIFICATION_SHEET.md](KB_VERIFICATION_SHEET.md). In short:
 2. **Hindi (Devanagari) and plain-language questions may bypass the KB.** They get uncited general-knowledge answers.
    - Suggested fix: Hindi Act and term aliases in routing, or a classifier.
    - Re-tune the `document_route` thresholds with the eval, then re-run it.
-3. **Missing provision numbers** for the DIAC Internal Management Rules and ICC Appendix IV citations.
+3. **Intermittent missing provision numbers.** Retrieval is correct. When both card attempts fail the evidence check, the plain fallback may name no rule: DIAC Rule 10 in 2 of 4 repeat runs, ICC App. IV Art. 8 in 0 of 4. Investigated; no safe local fix. Options: a third card attempt with the reason given, or a fallback prompt asking for provision numbers. Either needs a decision and an eval run.
 
 **By design, but documented:**
 - **Superseded copies** (2019 Act, 2022 ICA rules) are always filtered out of retrieval. This is intentional: code comments and tests say so, and the eval fails any superseded citation.

@@ -5,6 +5,26 @@ Newest entries first. Nothing here has been deployed to production.
 
 ---
 
+## 2026-12-22 (execution phase) — PR coordination, missing rule-number investigation
+
+### PR status (checked against `origin/develop` = `256f51c`)
+- PRs 1–5 are pushed, but **none is merged into `develop`**. The PRs still need to be opened on GitHub.
+- As agreed, the wrong-institution and routing fix branches will be created from `develop` only after PRs 1–3 are merged.
+
+### Missing rule-number citations: investigated, no code change
+- **Retrieval is correct.**
+  - DIAC question: the context includes `Rule 10 | DIAC (Internal Management) Rules, 2012`.
+  - ICC question: the context includes `Article 8 | ICC Arbitration Rules 2026, Appendix IV`, with the "requisite payment" sentence.
+- **When the structured answer card passes,** both get the right citation: Internal Management Rule 10, Appendix IV Article 8.
+- **Repeat runs** (the same question 4 times, plus 1 instrumented run each):
+  - **DIAC Rule 10:** 2 of 4 runs lost the rule number. In those runs both card attempts failed the evidence check ("no point passed the evidence checks"), and the plain-text fallback described the panel without naming a rule. It also mixed in the 2023 Arbitration Proceedings text ("the Court or the Chairperson may appoint an Arbitrator who is not empaneled"), so the citation had only the document title.
+  - **ICC Appendix IV Art. 8:** 4 of 4 runs cited Article 8, even through the fallback. One run's card timed out (33 s) and fell back. The earlier miss was intermittent.
+- **Why no fix:** the cause is model variation plus the card evidence check, which correctly rejects mixed attributions. The only local change would be attaching a rule number to a fallback answer that does not state one, which would be an unverified attribution. **Not safe; not done.**
+- **Better options** (non-local, need a decision): a third card attempt that tells the model why the last one was rejected, or a fallback prompt that asks for provision numbers. Both need eval measurement.
+- Documented as an intermittent limitation, with the measured rate.
+
+---
+
 ## 2026-12-22 (later) — 71-question eval, the three investigations, handover docs
 
 ### Changes
