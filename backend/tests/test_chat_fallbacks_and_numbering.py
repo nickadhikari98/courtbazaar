@@ -9,6 +9,7 @@
   are renumbered, nothing else is.
 """
 import os
+import pathlib
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -58,11 +59,20 @@ def test_internal_wording_never_appears_in_the_new_notes():
 
 # --- no-answer replies ------------------------------------------------------
 
-def test_no_answer_reply_names_the_document_and_invites_the_rule():
+def test_no_answer_reply_names_the_document_in_the_master_prompt_wording():
     reply = ai_chat.document_not_found_message(llm_service.SOURCE_DIAC)
-    assert reply.startswith(f"The CourtBazaar verified database doesn’t have enough authoritative material in the "
-                            f"{DIAC_LABEL} to answer this reliably.")
-    assert "rule number" in reply
+    assert reply == (f"The available COURTBAZAAR verified knowledge database does not contain sufficient "
+                     f"authoritative material in the {DIAC_LABEL} to establish this proposition. Further "
+                     f"verification from the applicable primary legal source is required.")
+
+
+def test_generic_no_answer_reply_is_the_master_prompt_text_verbatim():
+    assert ai_chat.DOCUMENT_NOT_FOUND_MESSAGE == (
+        "The available COURTBAZAAR verified knowledge database does not contain sufficient authoritative "
+        "material to establish this proposition. Further verification from the applicable primary legal "
+        "source is required.")
+    master = (pathlib.Path(ai_chat.__file__).parent / "prompts" / "master_prompt.md").read_text(encoding="utf-8")
+    assert ai_chat.DOCUMENT_NOT_FOUND_MESSAGE in master
 
 
 def test_no_answer_reply_without_a_known_document_keeps_the_generic_wording():

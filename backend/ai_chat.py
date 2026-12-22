@@ -124,10 +124,10 @@ PENDING_HEARINGS_UNAVAILABLE_MESSAGE = (
     "courts, or Proxy Counsel."
 )
 COUNSEL_CHOICE_MESSAGE = "Which Proxy Counsel would you like details about? You can say “the first one” or name one from the list."
-# Master Prompt section 2, shortened.
+# Master Prompt section 2, verbatim.
 DOCUMENT_NOT_FOUND_MESSAGE = (
-    "The CourtBazaar verified database doesn’t have enough authoritative material to answer this reliably. "
-    "Please verify it from the primary legal source, or share the relevant rule or document and I'll check it."
+    "The available COURTBAZAAR verified knowledge database does not contain sufficient authoritative material "
+    "to establish this proposition. Further verification from the applicable primary legal source is required."
 )
 # Added by the server, never written by the model, under a document answer
 # that cites specific rule numbers: those are the document's statements, and
@@ -149,10 +149,12 @@ DOCUMENT_PARTIAL_VERIFY_TAIL = (
     "Rules and their numbering can change, so check the current version, or ask a qualified advocate, before "
     "relying on it."
 )
-# Nothing in the selected document answers the question.
+# Nothing in the selected document answers the question: the Master Prompt
+# section 2 text, naming the document that was searched.
 DOCUMENT_SOURCE_NOT_FOUND_MESSAGE = (
-    "The CourtBazaar verified database doesn’t have enough authoritative material in the {title} to answer this "
-    "reliably. If you know the rule number, or have the relevant rule or document, share it and I'll check it."
+    "The available COURTBAZAAR verified knowledge database does not contain sufficient authoritative material "
+    "in the {title} to establish this proposition. Further verification from the applicable primary legal "
+    "source is required."
 )
 
 
