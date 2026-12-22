@@ -12,7 +12,7 @@ Newest entries first. Nothing here has been deployed to production.
 |---|---|---|---|
 | `fix/chat-upload-with-named-institution` | `7439a60`, stacked on `eeb3a38` | `backend/ai_chat.py`, `backend/tests/test_chat_uploads.py` | With a file uploaded, a named-document turn about the file ("check my agreement against the DIAC rules") is a rules check against the named rules, using both the file and the rules. 4 tests; the 2 upload tests fail without the fix. |
 | `test/eval-expansion` | `3c33675` | `backend/scripts/run_eval.py`, `backend/tests/eval/arbitration_eval.jsonl`, 3 result files | 21 new cases (50 → 71). Per-case mode and language, plus an answer-script check. Runner mirrors production `document_route`. Separate row for general questions. Failed should-decline cases are printed. UTF-8 output. Scoring unchanged. |
-| `docs/finalization` | final docs commit | README, `docs/*` | AI architecture, API reference, testing checklist, demo script, HANDOVER.md, this log |
+| `docs/finalization` | `deb0225` | README, `docs/*` | AI architecture, API reference, testing checklist, demo script, HANDOVER.md, this log |
 
 ### Test results
 | Run | Result |

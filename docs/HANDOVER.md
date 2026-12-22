@@ -141,7 +141,7 @@ None merged. Proposed merge order into **`develop`** (not `main`):
 | 2 | `fix/chat-upload-document-analysis-note` | `eeb3a38` | `develop` |
 | 3 | `fix/chat-upload-with-named-institution` | `7439a60` (on top of `eeb3a38`) | `develop`, after #2 (or retarget onto #2) |
 | 4 | `test/eval-expansion` | `3c33675` | `develop` |
-| 5 | `docs/finalization` | `ca665dc`, `f6634e8`, + final docs commit | `develop` |
+| 5 | `docs/finalization` | `ca665dc`, `f6634e8`, `deb0225` (+ the commit recording these hashes) | `develop` |
 
 PR titles, descriptions and testing evidence are in [FINALIZATION_LOG.md](FINALIZATION_LOG.md#pr-preparation).
 
