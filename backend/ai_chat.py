@@ -2250,27 +2250,39 @@ async def _answer_turn(db, convo: dict, text: str, user: Optional[dict], client_
         return await _draft_turn(db, conv_id, text, user, language, on_status)
 
     # The chat's own uploaded files answer every turn except casual, live-data and
-    # named-approved-document ones (those keep their own route).
+    # named-approved-document ones (those keep their own route). A named-document
+    # turn that is about the user's file ("check my agreement against the DIAC
+    # rules", "analyse my contract under the SIAC rules") is a rules check of the
+    # file against the rules it names.
     import chat_uploads
     upload_text, uploads_used, rules_check_query, long_summary = "", [], None, False
     summary_parts_text: List[str] = []
-    if decision is not None and decision["route"] != ROUTE_COURTBAZAAR_LIVE and decision["reason"] not in (
-            "casual", "explicit_document", "explicit_documents"):
+    named = decision is not None and decision["reason"] in ("explicit_document", "explicit_documents")
+    about_file = named and bool(UPLOAD_RULES_CHECK_RE.search(text)
+                                or prompt_builder.detect_intent(text) == "document_analysis")
+    if decision is not None and decision["route"] != ROUTE_COURTBAZAAR_LIVE and (about_file or decision["reason"] not in (
+            "casual", "explicit_document", "explicit_documents")):
         upload_text, uploads_used, summary_parts = await chat_uploads.context_for(db, convo, text)
         summary_parts_text = summary_parts
         if summary_parts:
             upload_text, long_summary = await _summarise_parts(summary_parts, language, on_status), True
-        if upload_text and UPLOAD_RULES_CHECK_RE.search(text):
+        if upload_text and (about_file or UPLOAD_RULES_CHECK_RE.search(text)):
             # The rules come from the approved sources only (all of them, searched with the
             # file's own words), never general knowledge: no evidence, no answer.
             rules_check_query = chat_uploads.search_query(upload_text)
-            # A file that names no institution is an ad hoc agreement: the Arbitration Act
-            # governs it, and the institutions' rules would only add unrelated provisions.
-            act = None if kb_registry.detect_institutions(rules_check_query) - {kb_registry.ACT} else next(
-                iter(kb_registry.files_for(kb_registry.ACT)), None)
-            if act:
-                rules_check_query = f"{rules_check_query}\n{ACT_CLAUSE_CHECKS}"
-            decision = _decision(ROUTE_DOCUMENT_RAG, "upload_rules_check", source=act)
+            if named:
+                # The rules the user named: that document (or, for several, the institutions
+                # their words name), searched with the file's words and the user's own.
+                rules_check_query = f"{rules_check_query}\n{text}"
+                decision = _decision(ROUTE_DOCUMENT_RAG, "upload_rules_check", source=decision["source"])
+            else:
+                # A file that names no institution is an ad hoc agreement: the Arbitration Act
+                # governs it, and the institutions' rules would only add unrelated provisions.
+                act = None if kb_registry.detect_institutions(rules_check_query) - {kb_registry.ACT} else next(
+                    iter(kb_registry.files_for(kb_registry.ACT)), None)
+                if act:
+                    rules_check_query = f"{rules_check_query}\n{ACT_CLAUSE_CHECKS}"
+                decision = _decision(ROUTE_DOCUMENT_RAG, "upload_rules_check", source=act)
         elif upload_text:
             decision = _decision(ROUTE_UPLOAD, "uploaded_file")
             if any(u["retrieval"] == "keyword" for u in uploads_used):

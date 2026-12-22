@@ -606,3 +606,58 @@ def test_without_an_upload_an_analysis_request_keeps_the_task_and_the_coming_soo
         finally:
             await _cleanup([owner])
     asyncio.run(body())
+
+
+def _contract():
+    return _docx([("Heading 1", "Clause 18 Arbitration"),
+                  (None, "Disputes go to a sole arbitrator appointed by the DIAC within 30 days.")])
+
+
+def _named_turn(monkeypatch, text, upload=True):
+    seen = _capture_llm(monkeypatch)
+    owner = _user()
+
+    async def body():
+        try:
+            conv = await _new_chat(owner)
+            if upload:
+                await _upload(owner, conv, _contract(), "contract.docx")
+            result = await ai_chat.handle_chat_message(server.db, conv, text, owner)
+            return result
+        finally:
+            await _cleanup([owner])
+    result = asyncio.run(body())
+    systems = [m["content"] for m in seen["messages"] if m["role"] == "system"]
+    return seen["kwargs"], systems, result
+
+
+def test_a_rules_check_naming_an_institution_checks_the_file_against_those_rules(monkeypatch):
+    kw, systems, result = _named_turn(monkeypatch, "Check my agreement against the DIAC rules")
+    assert kw["selected_source"] == llm_service.SOURCE_DIAC  # the rules the user named
+    assert "sole arbitrator appointed by the DIAC" in kw["file_evidence"]  # and the file itself
+    assert "sole arbitrator appointed by the DIAC" in kw["retrieval_query"]
+    assert "DIAC rules" in kw["retrieval_query"]
+    assert ai_chat.UPLOAD_RULES_CHECK_NOTE in systems
+    assert ANALYSIS_TASK not in systems and ANALYSIS_NOTE not in result["reply"]
+
+
+def test_a_rules_check_naming_several_institutions_searches_the_ones_named(monkeypatch):
+    kw, systems, _ = _named_turn(monkeypatch, "Check my agreement against the SIAC and ICC rules")
+    assert kw["selected_source"] is None  # several institutions: llm_service searches each one named
+    assert "SIAC and ICC rules" in kw["retrieval_query"]
+    assert "sole arbitrator appointed by the DIAC" in kw["file_evidence"]
+    assert ai_chat.UPLOAD_RULES_CHECK_NOTE in systems
+
+
+def test_a_named_document_question_not_about_the_file_keeps_its_own_route(monkeypatch):
+    kw, systems, _ = _named_turn(monkeypatch, "What does Rule 8.6 of the DIAC Rules say?")
+    assert kw["selected_source"] == llm_service.SOURCE_DIAC
+    assert "file_evidence" not in kw and "retrieval_query" not in kw
+    assert ai_chat.UPLOAD_RULES_CHECK_NOTE not in systems
+
+
+def test_without_an_upload_a_named_rules_check_is_an_ordinary_document_question(monkeypatch):
+    kw, systems, _ = _named_turn(monkeypatch, "Check my agreement against the DIAC rules", upload=False)
+    assert kw["selected_source"] == llm_service.SOURCE_DIAC
+    assert "file_evidence" not in kw
+    assert ai_chat.UPLOAD_RULES_CHECK_NOTE not in systems
