@@ -557,3 +557,52 @@ def test_upload_note_only_when_the_answer_cites_the_file(monkeypatch, answer, no
         finally:
             await _cleanup([owner])
     asyncio.run(body())
+
+
+ANALYSIS_TASK = prompt_builder.task_instruction("document_analysis")
+ANALYSIS_NOTE = ai_chat.INTENT_COMING_SOON_NOTES["document_analysis"]
+
+
+def test_a_rules_check_of_an_uploaded_file_is_not_told_analysis_is_unavailable(monkeypatch):
+    # "Check my agreement ..." is a document_analysis request, but the file IS given
+    # to the model here (file_evidence): no "not available yet" task, no coming-soon note.
+    seen = _capture_llm(monkeypatch)
+    owner = _user()
+    contract = _docx([("Heading 1", "Clause 18 Arbitration"),
+                      (None, "Disputes go to a sole arbitrator appointed by the DIAC within 30 days.")])
+    text = "Check my agreement against the rules"
+    assert prompt_builder.detect_intent(text) == "document_analysis"
+
+    async def body():
+        try:
+            conv = await _new_chat(owner)
+            await _upload(owner, conv, contract, "contract.docx")
+            result = await ai_chat.handle_chat_message(server.db, conv, text, owner)
+            kw = seen["kwargs"]
+            assert "sole arbitrator appointed by the DIAC" in kw["file_evidence"]  # rules check unchanged
+            systems = [m["content"] for m in seen["messages"] if m["role"] == "system"]
+            assert ai_chat.UPLOAD_RULES_CHECK_NOTE in systems
+            assert ANALYSIS_TASK not in systems
+            assert prompt_builder.task_instruction("qa") in systems
+            assert ANALYSIS_NOTE not in result["reply"]
+        finally:
+            await _cleanup([owner])
+    asyncio.run(body())
+
+
+def test_without_an_upload_an_analysis_request_keeps_the_task_and_the_coming_soon_note(monkeypatch):
+    seen = _capture_llm(monkeypatch, "Rule 10 of the DIAC Rules covers the arbitrator's appointment (Rule 10).")
+    owner = _user()
+    text = "Analyse my agreement under the DIAC rules"
+
+    async def body():
+        try:
+            conv = await _new_chat(owner)
+            result = await ai_chat.handle_chat_message(server.db, conv, text, owner)
+            assert "file_evidence" not in seen["kwargs"]
+            systems = [m["content"] for m in seen["messages"] if m["role"] == "system"]
+            assert ANALYSIS_TASK in systems
+            assert ANALYSIS_NOTE in result["reply"]
+        finally:
+            await _cleanup([owner])
+    asyncio.run(body())

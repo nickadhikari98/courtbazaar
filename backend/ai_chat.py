@@ -2483,6 +2483,11 @@ async def _answer_turn(db, convo: dict, text: str, user: Optional[dict], client_
     if use_rag and decision["route"] == ROUTE_DOCUMENT_RAG and decision["source"] != llm_service.SOURCE_SOP:
         # Arbitration-source answers use the server-only Master Prompt instead of the product prompt.
         intent = prompt_builder.detect_intent(text)
+        if intent == "document_analysis" and rules_check_query:
+            # The uploaded file goes to the model as file_evidence (below), so the
+            # "document analysis is not available" task and its coming-soon note
+            # would contradict the answer: answer it as a question instead.
+            intent = "qa"
         llm_messages = prompt_builder.build_legal_system_messages(
             prompt_builder.subject_for(decision["source"]), mode, intent, language) + llm_messages[1:]
         intent_note = INTENT_COMING_SOON_NOTES.get(intent)
