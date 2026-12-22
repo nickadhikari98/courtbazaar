@@ -5,6 +5,81 @@ Newest entries first. Nothing here has been deployed to production.
 
 ---
 
+## 2026-12-22 (later) — 71-question eval, the three investigations, handover docs
+
+### Changes
+| Branch | Commit | Files | What |
+|---|---|---|---|
+| `fix/chat-upload-with-named-institution` | `7439a60`, stacked on `eeb3a38` | `backend/ai_chat.py`, `backend/tests/test_chat_uploads.py` | With a file uploaded, a named-document turn about the file ("check my agreement against the DIAC rules") is a rules check against the named rules, using both the file and the rules. 4 tests; the 2 upload tests fail without the fix. |
+| `test/eval-expansion` | `3c33675` | `backend/scripts/run_eval.py`, `backend/tests/eval/arbitration_eval.jsonl`, 3 result files | 21 new cases (50 → 71). Per-case mode and language, plus an answer-script check. Runner mirrors production `document_route`. Separate row for general questions. Failed should-decline cases are printed. UTF-8 output. Scoring unchanged. |
+| `docs/finalization` | final docs commit | README, `docs/*` | AI architecture, API reference, testing checklist, demo script, HANDOVER.md, this log |
+
+### Test results
+| Run | Result |
+|---|---|
+| Backend full suite on `fix/chat-upload-with-named-institution` | 1532 passed |
+| `tests/test_chat_uploads.py` with the fix / without it | 27 passed / 2 failed (the two new upload tests) |
+| Backend full suite on `test/eval-expansion` (eval files are not imported by pytest) | 1526 passed |
+| RAG eval, 21 new cases, before the runner mirrored `document_route` | 81% (kept as `eval_finalization_cases_20261222_no_score_route.txt` for the record) |
+| **RAG eval, all 71 cases** (`eval_all71_20261222.txt`) | 94% right document, 92% right provision, 2 wrong institution, 9/9 language, no superseded source |
+| Failure probe (`eval_probe_failures_20261222.txt`) | Routes, citations and texts for the 5 misses and all 8 should-decline cases |
+| Live-backend tests, second analysis run (throwaway server and DB, dropped) | Same 36 / 12 / 87; each failure classified, none an application defect (HANDOVER.md §6) |
+
+### Investigation results
+1. **Superseded Act and ICA files are excluded from every search on purpose:**
+   - `llm_service._in_force`, `kb_registry.files_for`, `test_multi_institution_routing.py` ("dropped by design");
+   - the eval fails any superseded citation.
+   - The "kept for historical questions" notes describe a path that was never built.
+   - Recommendation: keep the exclusion and reword the two notes to "reference only". Needs Sir's OK, because it is a KB metadata edit.
+2. **Upload ignored when an institution is named:** the explicit-document reasons were excluded from upload handling. Fixed in `7439a60`.
+3. **Live-backend tests:** 92 failures are demo-account logins (seeding removed on purpose); 4 are the service-visibility change `ade9138`; 2 follow from the missing admin; 1 is a test-harness DB-name bug. No application defect.
+
+### New open issues found by the eval
+- **Hinglish HKIAC question answered with ICA Rule 57.** This is a wrong-institution answer: no code recognises institutions outside the KB.
+- **Hindi Act questions (2) and one plain-language layman question did not reach the KB.** They got uncited general-knowledge answers.
+- **DIAC Internal Management Rule 10 and ICC Appendix IV Art. 8:** right document, but no provision number in the citation.
+
+### PR preparation
+Open each PR against **`develop`** in this order. Never against `main`, because `main` deploys.
+
+**PR 1: `fix/chat-not-found-master-prompt-wording` → `develop`**
+- *Title:* fix(chat): use the Master Prompt §2 wording for "not found" replies
+- *Description:*
+  - The no-evidence replies now use the Master Prompt §2 sentence verbatim. The per-document version names the document searched.
+  - A test checks the text is in `master_prompt.md`.
+  - The out-of-scope refusal drafted alongside this change was not adopted: harmless general questions keep normal answers, per the 2026-09-29 product decision.
+- *Testing:* `pytest`, 1527 passed. The affected chat tests (194) pass.
+
+**PR 2: `fix/chat-upload-document-analysis-note` → `develop`**
+- *Title:* fix(chat): no "analysis not available" task or note when the file is given
+- *Description:*
+  - With a file uploaded, "check my agreement against the rules" sent the file as evidence. It also told the model that uploaded-document analysis was unavailable, and labelled the answer "coming soon".
+  - The turn now uses the `qa` task, with no note. Nothing changes without an upload.
+- *Testing:* 2 new tests (the upload one fails without the fix); `pytest`, 1528 passed.
+
+**PR 3: `fix/chat-upload-with-named-institution` → `develop`** (merge after PR 2; it contains `eeb3a38`)
+- *Title:* fix(chat): with a file uploaded, check it against the rules the user names
+- *Description:*
+  - "Check my agreement against the DIAC rules" ignored the uploaded file. Named-document turns skipped uploads.
+  - Such a turn now runs the upload rules check against the named document, with the file as evidence and the user's words added to the search.
+  - Questions not about the file, and turns without an upload, are unchanged.
+- *Testing:* 4 new tests (the two upload tests fail without the fix); `pytest`, 1532 passed.
+
+**PR 4: `test/eval-expansion` → `develop`**
+- *Title:* test(eval): 21 language, mode, general and not-in-KB cases; runner matches production routing
+- *Description:* see commit `3c33675`. Eval-only: no production code changes.
+- *Testing:* `python scripts/run_eval.py`. 71 questions: 94% right document, 92% right provision, 9/9 language, no superseded source. `pytest`, 1526 passed.
+
+**PR 5: `docs/finalization` → `develop`**
+- *Title:* docs: README, AI architecture, API reference, testing checklist, KB verification sheet, demo script, handover report
+- *Description:*
+  - Documentation only.
+  - The API reference is generated from `server.app.routes`.
+  - The KB sheet is evidence only: no record is marked verified.
+- *Testing:* links checked; no code changes.
+
+---
+
 ## 2026-12-22 — Audit follow-up, C1 decision, document-analysis fix
 
 ### Decisions (confirmed by Jaydeep)
