@@ -7,7 +7,12 @@ expected source: questions, right-document rate, right-provision rate and
 wrong-institution count, plus the average total tokens per question (every
 model call summed). Any answer citing a superseded document is a FAILURE.
 
-    cd backend && python scripts/run_eval.py [--limit N] [--mode layman|lawyer]
+A case may set "mode" (layman|lawyer, overriding --mode) and "language"
+(en|hi|hinglish, the user's answer-language setting). For a case with a
+language the answer's script is checked too: Hindi in Devanagari, English
+and Hinglish in Latin script.
+
+    cd backend && python scripts/run_eval.py [--limit N] [--mode layman|lawyer] [--tag finalization]
 """
 import argparse
 import asyncio
@@ -17,6 +22,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+# Hindi questions must print on a Windows console (cp1252) or a redirected file.
+sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from dotenv import load_dotenv  # noqa: E402
@@ -81,16 +88,33 @@ def provision_hit(expected, citations_for_doc):
     return False
 
 
-async def ask(question, mode):
+def language_ok(language, text):
+    """Hindi answers in Devanagari; English and Hinglish answers in Latin script."""
+    letters = [ch for ch in text or "" if ch.isalpha()]
+    if not letters:
+        return False
+    devanagari = sum("\u0900" <= ch <= "\u097f" for ch in letters) / len(letters)
+    return devanagari >= 0.5 if language == "hi" else devanagari < 0.1
+
+
+async def ask(question, mode, language="auto"):
     decision = ai_chat.route_message(question)
+    if decision["reason"] in ("legal_information_question", "general_question"):
+        # As ai_chat._answer_turn: an unnamed question goes to a document when the search score picks one.
+        matched_source = await llm_service.document_route(question)
+        if matched_source:
+            decision = ai_chat._decision(ai_chat.ROUTE_DOCUMENT_RAG, "retrieval_score", source=matched_source)
     use_rag = decision["route"] in ai_chat.RAG_ROUTES
     messages = [{"role": "system", "content": ai_chat.SYSTEM_PROMPT}, {"role": "user", "content": question}]
     if use_rag and decision["route"] == ai_chat.ROUTE_DOCUMENT_RAG and decision["source"] != llm_service.SOURCE_SOP:
         messages = prompt_builder.build_legal_system_messages(
-            prompt_builder.subject_for(decision["source"]), mode, prompt_builder.detect_intent(question)) + messages[1:]
+            prompt_builder.subject_for(decision["source"]), mode, prompt_builder.detect_intent(question),
+            language) + messages[1:]
     result = await llm_service.generate_response(
-        messages, use_file_search=use_rag, selected_source=decision["source"] if use_rag else None)
-    return result if result.get("ok") else {**result, "citations": [], "sources": []}
+        messages, use_file_search=use_rag, selected_source=decision["source"] if use_rag else None,
+        **({"language": language} if language != "auto" else {}))
+    result = result if result.get("ok") else {**result, "citations": [], "sources": []}
+    return {**result, "route": decision["route"]}
 
 
 async def main():
@@ -109,13 +133,20 @@ async def main():
     cases = cases[:args.limit] if args.limit else cases
     stats = defaultdict(lambda: {"n": 0, "doc": 0, "prov": 0, "wrong_inst": 0})
     failures, per_question_tokens = [], []
+    language_results = []
     for case in cases:
         _tokens[0] = 0
+        language = case.get("language", "auto")
         try:
-            result = await ask(case["question"], args.mode)
+            result = await ask(case["question"], case.get("mode", args.mode), language)
         except Exception as e:  # one broken question must not hide the rest
             result = {"citations": [], "sources": [], "error": f"{type(e).__name__}: {e}"}
         per_question_tokens.append(_tokens[0])
+        if language != "auto":
+            lang_ok = language_ok(language, result.get("text"))
+            language_results.append(lang_ok)
+            if not lang_ok:
+                print(f"LANG-MISS ({language}) route={result.get('route')}: {case['question']}")
         citations = [c for c in result.get("citations") or [] if c.get("kind", "document") == "document"]
         sources = result.get("sources") or []
         docs = {d for c in citations for d in cited_docs(c, sources)}
@@ -125,7 +156,8 @@ async def main():
             failures.append(f"FAILURE superseded {d} cited for: {case['question']}")
         expected = case["expected_doc_id"]
         expected = [expected] if isinstance(expected, str) else (expected or [])
-        key = "cross-institution" if len(expected) > 1 else (expected[0] if expected else "not in KB")
+        key = "cross-institution" if len(expected) > 1 else (expected[0] if expected else (
+            "out of scope (general)" if "out_of_scope" in (case.get("tags") or []) else "not in KB"))
         row = stats[key]
         row["n"] += 1
         if not case["should_answer"]:
@@ -134,6 +166,9 @@ async def main():
             row["doc"] += declined
             row["prov"] += declined
             row["wrong_inst"] += bool(docs)
+            if not declined:
+                print(f"MISS (should decline) {case['question']}\n     cited:    "
+                      + "; ".join(f"{c.get('title')} | {', '.join(c.get('rules') or [])}" for c in citations))
             continue
         provisions = case["expected_provision"]
         provisions = [provisions] if isinstance(provisions, str) else provisions
@@ -166,6 +201,8 @@ async def main():
         print(f"{key:32} {row['n']:>3} {row['doc'] / row['n']:>10.0%} {row['prov'] / row['n']:>11.0%} {row['wrong_inst']:>11}")
     print(f"{'TOTAL':32} {total['n']:>3} {total['doc'] / total['n']:>10.0%} "
           f"{total['prov'] / total['n']:>11.0%} {total['wrong_inst']:>11}")
+    if language_results:
+        print(f"Answer language right: {sum(language_results)}/{len(language_results)}")
     print(f"\nAverage total tokens per question: {sum(per_question_tokens) / len(per_question_tokens):,.0f}")
     for line in failures:
         print(line)

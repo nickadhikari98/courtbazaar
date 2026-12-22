@@ -1,0 +1,50 @@
+MISS मध्यस्थता और सुलह अधिनियम, 1996 के तहत, यदि पक्षकार एकमात्र मध्यस्थ पर सहमत नहीं होते हैं, तो मध्यस्थ की नियुक्ति कौन करता है?
+     expected: act-ac-1996-2026 Section 11
+     cited:    (none)
+MISS मध्यस्थता अधिनियम के तहत मध्यस्थ पंचाट (arbitral award) को रद्द करने का आवेदन कितने समय के भीतर करना होता है?
+     expected: act-ac-1996-2026 Section 34
+     cited:    (none)
+ok   SIAC नियमों के तहत आपातकालीन मध्यस्थ (emergency arbitrator) कैसे प्राप्त किया जा सकता है?
+     expected: siac-rules-2025 Rule 12.1
+     cited:    SIAC Arbitration Rules, 7th Edition, Schedule 1 - Emergency Arbitrator Procedure | Schedule 1, Paragraph 7; Singapore International Arbitration Centre Arbitration Rules, 7th Edition | Rule 12.1
+ok   Arbitration Act ke under agar parties sole arbitrator par agree nahi karti, to arbitrator kaun appoint karta hai?
+     expected: act-ac-1996-2026 Section 11
+     cited:    Arbitration and Conciliation Act, 1996 | Section 11(5)
+ok   Arbitration Act ke hisaab se arbitral award ko set aside karne ki application kitne time me file karni hoti hai?
+     expected: act-ac-1996-2026 Section 34
+     cited:    Arbitration and Conciliation Act, 1996 | Section 34(3)
+ok   MCIA Rules me emergency arbitrator ko kitne time me decision dena hota hai?
+     expected: mcia-rules-2025 Rule 19.6
+     cited:    Mumbai Centre for International Arbitration Arbitration Rules, 3rd Edition | Rule 19.6
+ok   Under the Arbitration Act, does filing a Section 34 application by itself render the award unenforceable, or must a separate application for stay be made?
+     expected: act-ac-1996-2026 Section 36(2)
+     cited:    Arbitration and Conciliation Act, 1996 | Section 34, 36(2)
+ok   Under the Arbitration Act, once the arbitral tribunal is constituted, in what circumstances may a court still entertain an application under Section 9?
+     expected: act-ac-1996-2026 Section 9(3)
+     cited:    Arbitration and Conciliation Act, 1996 | Section 9(3), 17
+ok   Under the ICC Rules, may an applicant seek a preliminary order from the emergency arbitrator without notice to the opposing party?
+     expected: icc-arbitration-rules-2026 Appendix IV, Article 7
+     cited:    ICC Arbitration Rules 2026, Appendix IV - Emergency Arbitrator Provisions | Appendix IV, Article 7(1)
+MISS I signed a contract with an arbitration clause and the other company won't agree on one arbitrator. Who picks the arbitrator?
+     expected: act-ac-1996-2026 Section 11
+     cited:    (none)
+MISS In India, how much time does an arbitrator get to give the final decision in my case?
+     expected: act-ac-1996-2026 Section 29A
+     cited:    (none)
+ok   Can I go to court for urgent protection of my property before the arbitration even starts, under the Arbitration Act?
+     expected: act-ac-1996-2026 Section 9
+     cited:    Arbitration and Conciliation Act, 1996 | Section 9(1)
+
+source                            qs  right doc  right prov  wrong inst
+act-ac-1996-2026                   9        56%         56%           0
+icc-arbitration-rules-2026         1       100%        100%           0
+mcia-rules-2025                    1       100%        100%           0
+not in KB                          5       100%        100%           0
+out of scope (general)             4       100%        100%           0
+siac-rules-2025                    1       100%        100%           0
+TOTAL                             21        81%         81%           0
+Answer language right: 9/9
+
+Average total tokens per question: 6,324
+Superseded-document check: no superseded document cited.
+exit 0

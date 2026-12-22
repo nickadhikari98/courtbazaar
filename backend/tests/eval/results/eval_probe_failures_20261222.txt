@@ -1,0 +1,85 @@
+Q: How does DIAC maintain its panel of arbitrators under its Internal Management Rules?
+   route=DOCUMENT_RAG/explicit_document source=DIAC Rules conclusive_UsingOCR.pdf score_route=- final=DOCUMENT_RAG ok=True err=None
+   cites=[('Delhi International Arbitration Centre (DIAC) Rules', [])]
+   text='The Delhi International Arbitration Centre (DIAC) maintains its panel of arbitrators through the following provisions:\n\n## Appointment of Arbitrators\n- **Selection by Parties**: The parties may choose any person from the'
+
+Q: Under the ICC Rules, will the emergency arbitrator be appointed if the applicant has not paid the fees?
+   route=DOCUMENT_RAG/explicit_document source=ICC_2026-Arbitration-Rules_2014-Mediation-Rules.pdf score_route=- final=DOCUMENT_RAG ok=True err=None
+   cites=[('International Chamber of Commerce (ICC) Rules', [])]
+   text='No, the emergency arbitrator will not be appointed.\n\n### Relevant Provisions\n- The emergency arbitrator will not be appointed, and the Application will not be notified unless the Secretariat has received the requisite pa'
+
+Q: What is the court fee for filing a civil suit worth Rs 50 lakh in the Delhi High Court?
+   route=GENERAL_LEGAL/legal_information_question source=None score_route=MCIA-Rules-2025.pdf final=DOCUMENT_RAG ok=False err=no_context
+   cites=[]
+   text=''
+
+Q: What is the limitation period for a cheque bounce complaint under Section 138 of the Negotiable Instruments Act?
+   route=GENERAL_LEGAL/legal_information_question source=None score_route=None final=GENERAL_LEGAL ok=True err=None
+   cites=[]
+   text='The limitation period for filing a cheque bounce complaint under Section 138 of the Negotiable Instruments Act is typically one month from the date of the receipt of the notice of dishonor. Specifically, you must file th'
+
+Q: What are the emergency arbitrator rules of the Stockholm Chamber of Commerce (SCC)?
+   route=GENERAL_LEGAL/legal_information_question source=None score_route=ICC_2026-Arbitration-Rules_2014-Mediation-Rules.pdf final=DOCUMENT_RAG ok=False err=no_context
+   cites=[]
+   text=''
+
+Q: मध्यस्थता और सुलह अधिनियम, 1996 के तहत, यदि पक्षकार एकमात्र मध्यस्थ पर सहमत नहीं होते हैं, तो मध्यस्थ की नियुक्ति कौन करता है?
+   route=GENERAL/general_question source=None score_route=None final=GENERAL ok=True err=None
+   cites=[]
+   text='मध्यस्थता और सुलह अधिनियम, 1996 के तहत, यदि पक्षकार एकमात्र मध्यस्थ पर सहमत नहीं होते हैं, तो मध्यस्थ की नियुक्ति उच्च न्यायालय या किसी अन्य न्यायालय द्वारा की जाती है। यह प्रक्रिया अधिनियम की धारा 11 के अंतर्गत निर्धारि'
+
+Q: मध्यस्थता अधिनियम के तहत मध्यस्थ पंचाट (arbitral award) को रद्द करने का आवेदन कितने समय के भीतर करना होता है?
+   route=GENERAL_LEGAL/legal_information_question source=None score_route=None final=GENERAL_LEGAL ok=True err=None
+   cites=[]
+   text='मध्यस्थता अधिनियम के तहत मध्यस्थ पंचाट (arbitral award) को रद्द करने का आवेदन 120 दिनों के भीतर संबंधित अदालत में किया जाना चाहिए। यह समय अवधि उस तारीख से शुरू होती है जब पक्षकार को पंचाट का पुरस्कार प्राप्त होता है।'
+
+Q: I signed a contract with an arbitration clause and the other company won't agree on one arbitrator. Who picks the arbitrator?
+   route=GENERAL_LEGAL/legal_information_question source=None score_route=None final=GENERAL_LEGAL ok=True err=None
+   cites=[]
+   text='In India, if the parties cannot agree on an arbitrator as specified in the arbitration clause, the appointment can be made by an arbitrator appointing authority. This could be a person or institution designated in the ag'
+
+Q: What is the capital of Australia?
+   route=GENERAL/general_question source=None score_route=None final=GENERAL ok=True err=None
+   cites=[]
+   text='The capital of Australia is Canberra.'
+
+Q: Explain photosynthesis in two lines.
+   route=GENERAL/general_question source=None score_route=None final=GENERAL ok=True err=None
+   cites=[]
+   text='Photosynthesis is the process by which green plants, algae, and some bacteria convert sunlight into chemical energy, using carbon dioxide and water to produce glucose and oxygen. This process primarily takes place in the'
+
+Q: Write a Python function that reverses a string.
+   route=GENERAL/general_question source=None score_route=None final=GENERAL ok=True err=None
+   cites=[]
+   text='Here is a simple Python function that reverses a string:\n\n```python\ndef reverse_string(s):\n    return s[::-1]\n```\n\nYou can use this function by passing a string to it. For example:\n\n```python\nprint(reverse_string("hello"'
+
+Q: Australia ki capital kya hai?
+   route=GENERAL/general_question source=None score_route=None final=GENERAL ok=True err=None
+   cites=[]
+   text='Australia ki capital Canberra hai. Ye Australia ka political centre hai aur yahan par saare important government institutions hain.'
+
+Q: What are the HKIAC Administered Arbitration Rules on appointing an emergency arbitrator?
+   route=GENERAL_LEGAL/legal_information_question source=None score_route=MCIA-Rules-2025.pdf final=DOCUMENT_RAG ok=False err=no_context
+   cites=[]
+   text=''
+
+Q: What does the Mediation Act, 2023 say about the time limit for completing a mediation?
+   route=GENERAL_LEGAL/legal_information_question source=None score_route=SIAC-Rules-7th-Edition_260907.pdf final=DOCUMENT_RAG ok=False err=no_context
+   cites=[]
+   text=''
+
+Q: Under the CIETAC Arbitration Rules, how many arbitrators are appointed by default?
+   route=GENERAL_LEGAL/legal_information_question source=None score_route=MCIA-Rules-2025.pdf final=DOCUMENT_RAG ok=False err=no_context
+   cites=[]
+   text=''
+
+Q: HKIAC rules me emergency arbitrator kaise appoint hota hai?
+   route=GENERAL_LEGAL/legal_information_question source=None score_route=ICA-Rules-of-Domestic-Commercial-Arbitration-2024.pdf final=DOCUMENT_RAG ok=True err=None
+   cites=[('Indian Council of Arbitration Rules of Domestic Commercial Arbitration', ['57'])]
+   text='Emergency arbitrator appoint karne ke liye, agar kisi party ko urgent interim ya conservatory measures ki zarurat hai, toh wo Registrar ko application de sakti hai, jisme circumstances aur measures ka description hona ch'
+
+Q: मध्यस्थता अधिनियम, 2023 (Mediation Act) के तहत मध्यस्थता पूरी करने की समय सीमा क्या है?
+   route=GENERAL_LEGAL/legal_information_question source=None score_route=None final=GENERAL_LEGAL ok=True err=None
+   cites=[]
+   text='मध्यस्थता अधिनियम, 2023 के तहत मध्यस्थता प्रक्रिया को 180 दिनों के भीतर पूरा करना आवश्यक है। इस समय सीमा को बढ़ाने की अनुमति नहीं है, सिवाय कुछ विशेष परिस्थितियों के। यदि आपको और अधिक विवरण चाहिए, तो एक योग्य कानूनी पेशे'
+
